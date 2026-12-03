@@ -319,6 +319,7 @@ details summary::-webkit-details-marker{display:none}
 <label style="display:flex;flex-direction:column;gap:8px;font-size:15px;font-weight:500;color:#1F2A26;flex:1 1 180px">Thời gian thuận tiện<select class="fi" name="time"><option>Buổi sáng</option><option>Buổi chiều</option><option>Buổi tối</option><option>Cuối tuần</option></select></label>
 </div>
 <label style="display:flex;flex-direction:column;gap:8px;font-size:15px;font-weight:500;color:#1F2A26">Người giới thiệu<input class="fi" name="referrer" type="text" placeholder="Tên thành viên hoặc chuyên gia FinPeace"></label>
+<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 <label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;color:#5E6460;line-height:1.55"><input type="checkbox" name="consent" required style="width:20px;height:20px;margin:2px 0 0;accent-color:#0E3D2F;flex:none">Tôi đồng ý để FinPeace liên hệ và xử lý dữ liệu cá nhân của tôi cho mục đích tư vấn, theo Chính sách bảo mật dữ liệu.</label>
 <button type="submit" class="btn" style="border:none;background:#0E3D2F;color:#fff;justify-content:center;min-height:54px;font-family:inherit">Gửi đăng ký <span aria-hidden="true">→</span></button>
 </form>
@@ -340,16 +341,19 @@ details summary::-webkit-details-marker{display:none}
 <div style="flex:1 1 220px"><p style="margin:0 0 18px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:#7FE3B5">Liên hệ</p><ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px"><li>Hotline: <a href="tel:0563959999" style="text-decoration:none;color:rgba(255,255,255,.78);color:#fff;font-weight:500">056 395 9999</a></li><li>Email: <a href="mailto:info@finpeace.vn" style="text-decoration:none;color:rgba(255,255,255,.78);color:#fff;font-weight:500">info@finpeace.vn</a></li><li>Website: <a href="https://finpeace.cloud/" style="text-decoration:none;color:rgba(255,255,255,.78);color:#fff;font-weight:500">finpeace.cloud</a></li><li>Văn phòng: [ĐỊA CHỈ VĂN PHÒNG]</li></ul></div>
 </div>
 <div class="w" style="padding-bottom:40px"><div style="padding:24px 28px;border:1px solid rgba(255,255,255,.1);border-radius:4px;font-size:14px;line-height:1.7;color:rgba(255,255,255,.62)"><strong style="color:rgba(255,255,255,.85);font-weight:500">Lưu ý:</strong> FinPeace không nhận giữ tiền, không huy động vốn và không cam kết lợi nhuận. Mọi khoản tích sản nằm trong tài khoản đứng tên khách hàng tại công ty chứng khoán và công ty quản lý quỹ được cấp phép. Đầu tư cổ phiếu và chứng chỉ quỹ có rủi ro, giá trị có thể tăng hoặc giảm. Thông tin trên trang mang tính giới thiệu, không phải khuyến nghị đầu tư.</div></div>
-<div style="border-top:1px solid rgba(255,255,255,.08)"><div class="w" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:24px;padding-bottom:28px;font-size:14px;color:rgba(255,255,255,.55)"><span>© 2026 [TÊN PHÁP NHÂN FINPEACE] · MST: [MÃ SỐ THUẾ]</span><span>Giàu có là một con số. Bình an là một cảm giác.</span></div></div>
+<div style="border-top:1px solid rgba(255,255,255,.08)"><div class="w" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:24px;padding-bottom:28px;font-size:14px;color:rgba(255,255,255,.55)"><span>© 2026 Công ty Cổ phần Tập đoàn FinPeace · MST: 5300811311</span><span>Giàu có là một con số. Bình an là một cảm giác.</span></div></div>
 </footer>
 </div>
 <script>
 (function(){
-var sel=document.getElementById('fp-tiersel'),form=document.getElementById('fp-form'),th=document.getElementById('fp-thanks'),wrap=document.getElementById('fp-formwrap');
+var ENDPOINT='';/* URL web app Google Apps Script */
+var sel=document.getElementById('fp-tiersel'),form=document.getElementById('fp-form'),th=document.getElementById('fp-thanks'),wrap=document.getElementById('fp-formwrap'),btn=form.querySelector('button[type=submit]');
 document.querySelectorAll('[data-tier]').forEach(function(a){a.addEventListener('click',function(){sel.value=a.getAttribute('data-tier');});});
-form.addEventListener('submit',function(e){e.preventDefault();var f=new FormData(form);var n=String(f.get('name')||'').trim();
-document.getElementById('fp-greet').textContent=n?'anh/chị '+n:'anh/chị';document.getElementById('fp-tier').textContent=f.get('tier')||'Circle';
-wrap.hidden=true;th.hidden=false;th.scrollIntoView({behavior:'smooth',block:'center'});});
+function done(f){var n=String(f.get('name')||'').trim();document.getElementById('fp-greet').textContent=n?'anh/chị '+n:'anh/chị';document.getElementById('fp-tier').textContent=f.get('tier')||'Circle';wrap.hidden=true;th.hidden=false;btn.disabled=false;th.scrollIntoView({behavior:'smooth',block:'center'});}
+form.addEventListener('submit',function(e){e.preventDefault();var f=new FormData(form);if(f.get('website')){done(f);return;}
+f.set('consent',form.consent.checked?'Có':'');f.set('source',location.href);
+if(!ENDPOINT){done(f);return;}
+btn.disabled=true;fetch(ENDPOINT,{method:'POST',mode:'no-cors',body:new URLSearchParams(f)}).then(function(){done(f);}).catch(function(){btn.disabled=false;alert('Chưa gửi được, anh/chị vui lòng thử lại hoặc gọi 056 395 9999.');});});
 document.getElementById('fp-reset').addEventListener('click',function(){form.reset();th.hidden=true;wrap.hidden=false;});
 })();
 </script>
