@@ -335,7 +335,7 @@ details summary::-webkit-details-marker{display:none}
 </div>
 <script>
 (function(){
-var ENDPOINT='';/* URL web app Google Apps Script */
+var ENDPOINT='https://script.google.com/macros/s/AKfycbyPP6vA2Hcwug-PFmBmw_3Qb7TPeDXwY95Dskhadr8yU2b330ruvxYS2YREe0H2Fs0W3Q/exec';/* URL web app Google Apps Script */
 var sel=document.getElementById('fp-tiersel'),form=document.getElementById('fp-form'),th=document.getElementById('fp-thanks'),wrap=document.getElementById('fp-formwrap'),btn=form.querySelector('button[type=submit]');
 document.querySelectorAll('[data-tier]').forEach(function(a){a.addEventListener('click',function(){sel.value=a.getAttribute('data-tier');});});
 function done(f){var n=String(f.get('name')||'').trim();document.getElementById('fp-greet').textContent=n?'anh/chị '+n:'anh/chị';wrap.hidden=true;th.hidden=false;btn.disabled=false;th.scrollIntoView({behavior:'smooth',block:'center'});}
