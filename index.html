@@ -292,7 +292,7 @@ details summary::-webkit-details-marker{display:none}
 <div style="text-align:center;padding:48px 8px">
 <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#00CB6E" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
 <h3 style="margin:20px 0 10px;font-size:24px;font-weight:400">Cảm ơn <span id="fp-greet">anh/chị</span></h3>
-<p style="margin:0;color:#5E6460">FinPeace đã nhận đăng ký hạng <span id="fp-tier">Circle</span>. Chuyên gia sẽ liên hệ để hẹn lịch trò chuyện.</p>
+<p style="margin:0;color:#5E6460">FinPeace đã nhận đăng ký. Chuyên gia sẽ liên hệ để hẹn lịch trò chuyện.</p>
 <button type="button" id="fp-reset" class="btn" style="margin-top:28px;border:1px solid #0E3D2F;background:none;color:#0E3D2F">Gửi đăng ký khác</button>
 </div>
 </div>
@@ -304,15 +304,11 @@ details summary::-webkit-details-marker{display:none}
 <label style="display:flex;flex-direction:column;gap:8px;font-size:15px;font-weight:500;color:#1F2A26;flex:1 1 180px">Số điện thoại / Zalo *<input class="fi" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
 <label style="display:flex;flex-direction:column;gap:8px;font-size:15px;font-weight:500;color:#1F2A26;flex:1 1 180px">Email<input class="fi" name="email" type="email" autocomplete="email"></label>
 </div>
-<label style="display:flex;flex-direction:column;gap:8px;font-size:15px;font-weight:500;color:#1F2A26">Anh chị phù hợp với tiêu chí nào? *<select class="fi" name="criteria" required><option value="">Chọn tiêu chí</option><option>Thu nhập từ 150 triệu/tháng</option><option>Tài sản ròng từ 20 tỷ</option><option>Cần chuyên gia tư vấn thêm</option></select></label>
-<div style="display:flex;flex-wrap:wrap;gap:20px">
-<label style="display:flex;flex-direction:column;gap:8px;font-size:15px;font-weight:500;color:#1F2A26;flex:1 1 180px">Hạng quan tâm<select class="fi" name="tier" id="fp-tiersel"><option>Circle</option><option>Inner</option><option>Founder</option><option>Chưa chắc chắn</option></select></label>
-<label style="display:flex;flex-direction:column;gap:8px;font-size:15px;font-weight:500;color:#1F2A26;flex:1 1 180px">Thời gian thuận tiện<select class="fi" name="time"><option>Buổi sáng</option><option>Buổi chiều</option><option>Buổi tối</option><option>Cuối tuần</option></select></label>
-</div>
+<input type="hidden" name="tier" id="fp-tiersel" value="Chưa chọn">
 <label style="display:flex;flex-direction:column;gap:8px;font-size:15px;font-weight:500;color:#1F2A26">Người giới thiệu<input class="fi" name="referrer" type="text" placeholder="Tên thành viên hoặc chuyên gia FinPeace"></label>
 <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-<label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;color:#5E6460;line-height:1.55"><input type="checkbox" name="consent" required style="width:20px;height:20px;margin:2px 0 0;accent-color:#0E3D2F;flex:none">Tôi đồng ý để FinPeace liên hệ và xử lý dữ liệu cá nhân của tôi cho mục đích tư vấn, theo Chính sách bảo mật dữ liệu.</label>
 <button type="submit" class="btn" style="border:none;background:#0E3D2F;color:#fff;justify-content:center;min-height:54px;font-family:inherit">Gửi đăng ký <span aria-hidden="true">→</span></button>
+<p style="margin:0;font-size:13px;line-height:1.55;color:#5E6460">Bằng việc gửi đăng ký, anh chị đồng ý để FinPeace liên hệ và xử lý thông tin trên cho mục đích tư vấn.</p>
 </form>
 </div>
 </div>
@@ -340,9 +336,9 @@ details summary::-webkit-details-marker{display:none}
 var ENDPOINT='';/* URL web app Google Apps Script */
 var sel=document.getElementById('fp-tiersel'),form=document.getElementById('fp-form'),th=document.getElementById('fp-thanks'),wrap=document.getElementById('fp-formwrap'),btn=form.querySelector('button[type=submit]');
 document.querySelectorAll('[data-tier]').forEach(function(a){a.addEventListener('click',function(){sel.value=a.getAttribute('data-tier');});});
-function done(f){var n=String(f.get('name')||'').trim();document.getElementById('fp-greet').textContent=n?'anh/chị '+n:'anh/chị';document.getElementById('fp-tier').textContent=f.get('tier')||'Circle';wrap.hidden=true;th.hidden=false;btn.disabled=false;th.scrollIntoView({behavior:'smooth',block:'center'});}
+function done(f){var n=String(f.get('name')||'').trim();document.getElementById('fp-greet').textContent=n?'anh/chị '+n:'anh/chị';wrap.hidden=true;th.hidden=false;btn.disabled=false;th.scrollIntoView({behavior:'smooth',block:'center'});}
 form.addEventListener('submit',function(e){e.preventDefault();var f=new FormData(form);if(f.get('website')){done(f);return;}
-f.set('consent',form.consent.checked?'Có':'');f.set('source',location.href);
+f.set('consent','Đồng ý (thông báo dưới nút gửi)');f.set('source',location.href);
 if(!ENDPOINT){done(f);return;}
 btn.disabled=true;fetch(ENDPOINT,{method:'POST',mode:'no-cors',body:new URLSearchParams(f)}).then(function(){done(f);}).catch(function(){btn.disabled=false;alert('Chưa gửi được, anh/chị vui lòng thử lại hoặc gọi 056 395 9999.');});});
 document.getElementById('fp-reset').addEventListener('click',function(){form.reset();th.hidden=true;wrap.hidden=false;});
